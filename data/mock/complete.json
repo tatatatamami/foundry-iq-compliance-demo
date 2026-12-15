@@ -1,0 +1,13 @@
+{
+  "id": "complete",
+  "subject": "有料ガチャ・コンプガチャ",
+  "summary": "異なる種類のアイテムを揃えることで特典を提供する仕組みについて、景品表示法とカード合わせに関する告示・運用基準を確認します。これは法的判断ではありません。",
+  "evidence": [
+    { "id": "law", "title": "不当景品類及び不当表示防止法（景品表示法）", "documentType": "Law", "articleReference": "景品類の制限に関する規定", "sourceUrl": "https://elaws.e-gov.go.jp/document?lawid=337AC0000000134" },
+    { "id": "notice", "title": "景品類等の指定に関する告示", "documentType": "Notice", "articleReference": "カード合わせに関する規定", "sourceUrl": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/" },
+    { "id": "guidance", "title": "景品類等の指定に関する告示の運用基準", "documentType": "Guidance", "articleReference": "カード合わせの考え方", "sourceUrl": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/" }
+  ],
+  "rules": [{ "title": "カード合わせの確認", "description": "提供条件とアイテムの組合せがカード合わせに該当するか確認してください。", "evidenceIds": ["notice", "guidance"] }],
+  "conditions": ["同種類と異なる種類のアイテムの取扱い、提供条件及び取引との関係を確認します。"],
+  "review": ["具体的な仕様と最新の公表資料を確認し、必要に応じて専門家に相談してください。"]
+}

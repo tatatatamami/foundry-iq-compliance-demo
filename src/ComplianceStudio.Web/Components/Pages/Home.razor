@@ -1,0 +1,121 @@
+@page "/"
+@rendermode InteractiveServer
+@implements IAsyncDisposable
+@inject IResearchService Research
+@inject IJSRuntime JS
+
+<PageTitle>Entertainment Compliance Studio</PageTitle>
+
+<div class="shell @(presentation ? "presentation" : "")">
+    <header class="header">
+        <div class="brand"><div class="brand-mark">C</div><div><strong>Entertainment Compliance Studio</strong><small>Powered by Microsoft Foundry IQ</small></div></div>
+        <div class="header-actions"><span class="mode-badge"><span class="status-dot"></span> Mock Mode</span><button class="header-button" @onclick="() => presentation = !presentation">@(presentation ? "Exit Presentation" : "Presentation Mode")</button>@if (!presentation) { <button class="header-button" @onclick="() => settings = !settings">Settings</button> }</div>
+    </header>
+    @if (settings && !presentation) { <div class="settings">Phase 1 は Mock Mode のみ対応しています。Live Mode は未実装です。</div> }
+    <main>
+        <section class="input-panel">
+            <div class="section-heading"><div><span class="eyebrow">RESEARCH INPUT</span><h1>規制調査をはじめる</h1></div><span class="subtle">調査したい内容を入力してください</span></div>
+            <div class="input-row">
+                <textarea aria-label="調べたいこと" placeholder="調べたいことを入力してください" @bind="question" @bind:event="oninput"></textarea>
+                <div class="input-actions"><label for="retrieval">検索方式</label><select id="retrieval" @bind="mode">@foreach (var item in Enum.GetValues<RetrievalMode>()) { <option value="@item">@ModeName(item)</option> }</select><small>@ModeDescription(mode)</small><FluentButton Appearance="ButtonAppearance.Primary" Disabled="@loading" OnClick="RunResearch">調査を実行</FluentButton>@if (loading) { <button @onclick="Cancel">キャンセル</button> }</div>
+            </div>
+            @if (!presentation) { <div class="examples"><span>質問例</span>@for (var i = 0; i < examples.Length; i++) { var index = i; <button title="@examples[index]" @onclick="() => question = examples[index]">@(index + 1). @exampleLabels[index]</button> }</div> }
+        </section>
+        <nav class="tabs" aria-label="調査ビュー">
+            @foreach (var tab in tabs) { <button class="@(view == tab ? "active" : "")" @onclick="() => SetView(tab)">@tab</button> }
+            <span class="tabs-note">MOCK WORKSPACE</span>
+        </nav>
+        @if (loading) { <div class="message" role="status">調査中です…</div> }
+        else if (error is not null) { <div class="message error" role="alert">@error</div> }
+        else if (result is null) { <div class="empty-state"><div class="empty-icon">◇</div><h2>Knowledge Explorer</h2><p>質問を入力して調査を実行すると、知識のつながりと根拠を表示します。</p><span>モックデータを使用しています</span></div> }
+        else if (!result.HasResults) { <div class="empty-state"><h2>結果が見つかりません</h2><p>@result.Report.ExecutiveSummary</p></div> }
+        else if (view == "Knowledge Explorer")
+        {
+            <div class="workspace">
+                <section class="panel graph-panel">
+                    <div class="panel-header"><div><span class="eyebrow">KNOWLEDGE GRAPH</span><h2>Knowledge Explorer</h2><p>関係性を探索し、ノードから根拠を確認</p></div><span class="mock-tag">説明用 Mock Graph</span></div>
+                    <div class="graph-toolbar"><label>エンティティ <select aria-label="エンティティ種別" @bind="entityFilter" @bind:after="RefreshGraph"><option value="">すべて</option>@foreach (var type in result.Graph.Nodes.Select(n => n.EntityType).Distinct()) { <option value="@type">@type</option> }</select></label><div><button @onclick="Relayout">再配置</button><button @onclick="Fullscreen">全画面</button><button @onclick="ExportPng">PNG</button></div></div>
+                    <div id="graph" class="graph" aria-label="知識グラフ"></div>
+                    <div class="legend"><span><i class="dot subject"></i>Research Subject</span><span><i class="dot law"></i>Law</span><span><i class="dot notice"></i>Notice</span><span><i class="dot guidance"></i>Guidance / FAQ</span><span class="graph-hint">スクロールでズーム · ドラッグで移動</span></div>
+                </section>
+                <div class="right-column">
+                    <section class="panel summary-panel"><div class="panel-header"><div><span class="eyebrow">RESEARCH SUMMARY</span><h2>調査結果の要約</h2></div><span class="mock-tag">MOCK</span></div><div class="scroll-content"><p class="summary-text">@result.Report.ExecutiveSummary</p><h3>確認すべき規制</h3>@foreach (var finding in result.Report.ApplicableRules) { <div class="finding"><strong>@finding.Title</strong><p>@finding.Description</p></div> }<h3>適用条件・例外</h3>@foreach (var item in result.Report.ConditionsAndExceptions) { <p>@item</p> }<h3>追加確認事項</h3>@foreach (var item in result.Report.AdditionalReviewItems) { <p>@item</p> }</div></section>
+                    <section class="panel evidence-panel"><div class="panel-header"><div><span class="eyebrow">EVIDENCE INSPECTOR</span><h2>根拠を確認</h2></div></div><div class="scroll-content">@if (selectedNode is null) { <p class="subtle">グラフのノードを選択してください。</p> } else { <h3>@selectedNode.Label</h3><p>@selectedNode.Description</p>@foreach (var doc in SelectedEvidence()) { <div class="evidence-card"><span class="type-tag">@doc.DocumentType</span><strong>@doc.Title</strong><p>@doc.ArticleReference</p><p>原文未取得</p><a href="@doc.SourceUrl" target="_blank" rel="noopener noreferrer">公式サイトを開く ↗</a></div> } @if (!selectedNode.EvidenceIds.Any()) { <p class="subtle">このノードに直接紐づく根拠はありません。</p> } }</div></section>
+                </div>
+            </div>
+        }
+        else if (view == "Retrieval Lab")
+        {
+            <section class="panel view-panel"><div class="panel-header"><div><span class="eyebrow">RETRIEVAL LAB</span><h2>検索方式の比較</h2><p>同じ質問に対する説明用の比較です。実検索・精度評価は行っていません。</p></div><span class="mock-tag">MOCK</span></div><div class="comparison-grid">@foreach (var item in comparison!.Results) { <article class="comparison-card"><h3>@ModeName(item.Mode)</h3><p>@ModeDescription(item.Mode)</p><div class="metric">@item.Metrics.DocumentCount <small>根拠文書</small></div><p>@item.Overview</p><h4>根拠文書</h4>@foreach (var doc in item.Documents) { <p>@doc.Title</p> }<h4>関連エンティティ</h4><p>@string.Join("、", item.Entities)</p></article> }</div></section>
+        }
+        else if (view == "Research Report")
+        {
+            <section class="panel view-panel report"><div class="panel-header"><div><span class="eyebrow">RESEARCH REPORT</span><h2>調査レポート</h2></div><button @onclick="CopyReport">Markdown をコピー</button></div>@if (copyMessage is not null) { <p role="status">@copyMessage</p> }<div class="scroll-content"><h3>Executive Summary</h3><p>@result.Report.ExecutiveSummary</p><h3>Applicable Rules</h3>@foreach (var item in result.Report.ApplicableRules) { <p><strong>@item.Title</strong> — @item.Description</p> }<h3>Conditions and Exceptions</h3>@foreach (var item in result.Report.ConditionsAndExceptions) { <p>@item</p> }<h3>Additional Review Items</h3>@foreach (var item in result.Report.AdditionalReviewItems) { <p>@item</p> }<h3>Evidence and Sources</h3>@foreach (var doc in result.Evidence) { <p><a href="@doc.SourceUrl" target="_blank" rel="noopener noreferrer">@doc.Title ↗</a> — 原文未取得</p> }</div></section>
+        }
+        else
+        {
+            <section class="panel view-panel"><div class="panel-header"><div><span class="eyebrow">EVIDENCE EXPLORER</span><h2>根拠文書一覧</h2><p>原文は未取得です。公式サイトで最新情報を確認してください。</p></div><label>文書種別 <select @bind="documentFilter"><option value="">すべて</option>@foreach (var type in result.Evidence.Select(e => e.DocumentType).Distinct()) { <option value="@type">@type</option> }</select></label></div><div class="document-list">@foreach (var doc in result.Evidence.Where(e => documentFilter == "" || e.DocumentType == documentFilter)) { <article class="evidence-card"><span class="type-tag">@doc.DocumentType</span><h3>@doc.Title</h3><p>該当箇所: @doc.ArticleReference</p><p>原文未取得（ハイライト不可）</p><p>取得日時: 記録なし</p><a href="@doc.SourceUrl" target="_blank" rel="noopener noreferrer">公式サイトを開く ↗</a></article> }</div></section>
+        }
+    </main>
+    <footer>Entertainment Compliance Studio <span>Mock data · 法的助言ではありません</span></footer>
+</div>
+
+@code {
+    private readonly string[] tabs = ["Knowledge Explorer", "Retrieval Lab", "Research Report", "Evidence Explorer"];
+    private readonly string[] exampleLabels = ["有料ガチャと限定特典", "有料くじと景品類", "購入特典と抽選", "アイテムの種類と規制"];
+    private readonly string[] examples = [
+        "有料ガチャで異なる種類のアイテムをすべて集めた利用者に限定特典を提供する場合、確認すべき規制を教えてください。",
+        "有料くじでランダムに商品を提供する場合、景品表示法上の景品類に該当しますか。",
+        "商品購入者全員への特典と抽選による賞品を併用する場合、どのような規制が適用されますか。",
+        "同種類のアイテムを集める場合と、異なる種類のアイテムを集める場合では、どのような規制上の違いがありますか。"];
+    private string question = "", view = "Knowledge Explorer", entityFilter = "", documentFilter = "";
+    private string? error, copyMessage;
+    private RetrievalMode mode = RetrievalMode.EntityGraph;
+    private ResearchResult? result;
+    private RetrievalComparisonResult? comparison;
+    private GraphNode? selectedNode;
+    private bool loading, presentation, settings, graphDirty;
+    private CancellationTokenSource? cancellation;
+    private DotNetObjectReference<Home>? self;
+
+    private static string ModeName(RetrievalMode value) => value switch { RetrievalMode.TopicGraph => "Topic Graph", RetrievalMode.EntityGraph => "Entity Graph", _ => value.ToString() };
+    private static string ModeDescription(RetrievalMode value) => value switch { RetrievalMode.Keyword => "キーワードの一致をもとに検索", RetrievalMode.Vectors => "意味の近さをもとに検索", RetrievalMode.TopicGraph => "トピック間のつながりを探索", _ => "エンティティ間の関係を探索" };
+    private async Task RunResearch()
+    {
+        if (string.IsNullOrWhiteSpace(question)) { error = "質問を入力してください。"; return; }
+        error = null; loading = true; selectedNode = null; cancellation = new();
+        try {
+            await Task.Yield();
+            var request = new ResearchRequest(question, mode);
+            var nextResult = await Research.ResearchAsync(request, cancellation.Token);
+            var nextComparison = await Research.CompareAsync(request, cancellation.Token);
+            result = nextResult; comparison = nextComparison; entityFilter = ""; documentFilter = ""; view = "Knowledge Explorer"; graphDirty = true;
+        } catch (OperationCanceledException) { error = "調査をキャンセルしました。"; }
+        catch (Exception) { error = "調査中にエラーが発生しました。再度お試しください。"; }
+        finally { loading = false; cancellation.Dispose(); cancellation = null; }
+    }
+    private void Cancel() => cancellation?.Cancel();
+    private void SetView(string tab) { view = tab; if (tab == "Knowledge Explorer") graphDirty = true; }
+    private void RefreshGraph() => graphDirty = true;
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (graphDirty && result?.HasResults == true && view == "Knowledge Explorer" && !loading) {
+            graphDirty = false;
+            self ??= DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("complianceGraph.render", result.Graph, entityFilter, self);
+        }
+    }
+    [JSInvokable] public Task SelectNode(string id) { selectedNode = result?.Graph.Nodes.FirstOrDefault(n => n.Id == id); return InvokeAsync(StateHasChanged); }
+    private IEnumerable<EvidenceDocument> SelectedEvidence() => result!.Evidence.Where(e => selectedNode!.EvidenceIds.Contains(e.Id));
+    private Task Relayout() => JS.InvokeVoidAsync("complianceGraph.relayout").AsTask();
+    private Task Fullscreen() => JS.InvokeVoidAsync("complianceGraph.fullscreen").AsTask();
+    private Task ExportPng() => JS.InvokeVoidAsync("complianceGraph.exportPng").AsTask();
+    private async Task CopyReport()
+    {
+        var r = result!;
+        var text = $"# Research Report (Mock)\n\n## Executive Summary\n{r.Report.ExecutiveSummary}\n\n## Applicable Rules\n{string.Join("\n", r.Report.ApplicableRules.Select(x => $"- {x.Title}: {x.Description}"))}\n\n## Conditions and Exceptions\n{string.Join("\n", r.Report.ConditionsAndExceptions.Select(x => $"- {x}"))}\n\n## Additional Review Items\n{string.Join("\n", r.Report.AdditionalReviewItems.Select(x => $"- {x}"))}\n\n## Evidence and Sources\n{string.Join("\n", r.Evidence.Select(x => $"- [{x.Title}]({x.SourceUrl}) — 原文未取得"))}";
+        try { await JS.InvokeVoidAsync("navigator.clipboard.writeText", text); copyMessage = "コピーしました。"; }
+        catch (JSException) { copyMessage = "コピーできませんでした。ブラウザーの権限を確認してください。"; }
+    }
+    public async ValueTask DisposeAsync() { cancellation?.Cancel(); if (self is not null) { try { await JS.InvokeVoidAsync("complianceGraph.destroy"); } catch (JSDisconnectedException) { } self.Dispose(); } }
+}

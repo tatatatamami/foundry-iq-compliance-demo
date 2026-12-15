@@ -1,0 +1,13 @@
+{
+  "id": "random",
+  "subject": "ランダム型商品販売・有料くじ",
+  "summary": "有料でランダムに商品を提供する取引について、商品自体と取引に付随する景品類の区別を確認します。これは法的判断ではありません。",
+  "evidence": [
+    { "id": "law", "title": "不当景品類及び不当表示防止法（景品表示法）", "documentType": "Law", "articleReference": "景品類の定義に関する規定", "sourceUrl": "https://elaws.e-gov.go.jp/document?lawid=337AC0000000134" },
+    { "id": "notice", "title": "景品類等の指定に関する告示", "documentType": "Notice", "articleReference": "景品類の指定", "sourceUrl": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/" },
+    { "id": "faq", "title": "消費者庁 景品表示法関連Q&A", "documentType": "FAQ", "articleReference": "景品類に関する考え方", "sourceUrl": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/" }
+  ],
+  "rules": [{ "title": "景品類への該当性", "description": "提供される物が取引の対象か、取引に付随する経済上の利益かを確認してください。", "evidenceIds": ["law", "notice"] }],
+  "conditions": ["販売方法、価格、提供内容及び追加特典の有無によって検討が必要です。"],
+  "review": ["実際の販売条件と最新の公表資料を確認してください。"]
+}

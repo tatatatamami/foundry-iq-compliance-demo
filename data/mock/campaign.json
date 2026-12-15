@@ -1,0 +1,13 @@
+{
+  "id": "campaign",
+  "subject": "購入特典・抽選キャンペーン",
+  "summary": "購入者全員への特典と抽選による賞品について、それぞれの提供条件と景品規制の適用を確認します。これは法的判断ではありません。",
+  "evidence": [
+    { "id": "law", "title": "不当景品類及び不当表示防止法（景品表示法）", "documentType": "Law", "articleReference": "景品類の制限に関する規定", "sourceUrl": "https://elaws.e-gov.go.jp/document?lawid=337AC0000000134" },
+    { "id": "notice", "title": "懸賞による景品類の提供に関する事項の制限", "documentType": "Notice", "articleReference": "懸賞による景品類の提供", "sourceUrl": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/" },
+    { "id": "guidance", "title": "懸賞による景品類の提供に関する事項の制限の運用基準", "documentType": "Guidance", "articleReference": "懸賞の運用基準", "sourceUrl": "https://www.caa.go.jp/policies/policy/representation/fair_labeling/" }
+  ],
+  "rules": [{ "title": "提供方法ごとの確認", "description": "全員への特典と抽選賞品について、それぞれの提供方法及び限度額を確認してください。", "evidenceIds": ["law", "notice"] }],
+  "conditions": ["取引価額、景品の価額、提供対象及び抽選条件を確認します。"],
+  "review": ["併用時の条件を含め最新の公表資料と具体的な企画内容を確認してください。"]
+}

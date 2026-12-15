@@ -39,8 +39,9 @@ public sealed class MockResearchService : IResearchService
         if (string.IsNullOrWhiteSpace(question)) return null;
         // Require scenario-specific combinations rather than returning an unrelated default.
         var q = question.Normalize().ToLowerInvariant();
-        if (q.Contains("コンプガチャ") || ((q.Contains("ガチャ") || q.Contains("アイテム")) &&
-            (q.Contains("集め") || q.Contains("揃え")))) return Fixtures.FirstOrDefault(f => f.Id == "complete");
+        if (q.Contains("コンプガチャ") || (q.Contains("ガチャ") && (q.Contains("集め") || q.Contains("揃え"))) ||
+            (q.Contains("アイテム") && q.Contains("同種類") && q.Contains("異なる種類") && q.Contains("規制")))
+            return Fixtures.FirstOrDefault(f => f.Id == "complete");
         if ((q.Contains("くじ") || q.Contains("ランダム")) &&
             (q.Contains("有料") || q.Contains("販売") || q.Contains("商品"))) return Fixtures.FirstOrDefault(f => f.Id == "random");
         if ((q.Contains("購入") || q.Contains("キャンペーン")) &&

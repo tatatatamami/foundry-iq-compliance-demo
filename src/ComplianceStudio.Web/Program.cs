@@ -1,10 +1,17 @@
 using ComplianceStudio.Web.Components;
+using ComplianceStudio.Core;
+using ComplianceStudio.Infrastructure;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddFluentUIComponents();
+if (!builder.Configuration.GetValue("Research:MockMode", true))
+    throw new InvalidOperationException("Live Mode is not implemented. Set Research:MockMode to true.");
+builder.Services.AddScoped<IResearchService, MockResearchService>();
 
 var app = builder.Build();
 

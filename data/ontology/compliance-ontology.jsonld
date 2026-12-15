@@ -1,0 +1,235 @@
+{
+  "@context": {
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "ex": "https://example.org/compliance#"
+  },
+  "@graph": [
+    {
+      "@id": "ex:Law",
+      "@type": "owl:Class",
+      "rdfs:comment": "日本の法律。正式名称と法令番号で識別する。"
+    },
+    {
+      "@id": "ex:Article",
+      "@type": "owl:Class",
+      "rdfs:comment": "法律の条文。法令名と条・項番号を組み合わせる。"
+    },
+    {
+      "@id": "ex:Notice",
+      "@type": "owl:Class",
+      "rdfs:comment": "告示。正式名称、制定年、告示番号で識別する。"
+    },
+    {
+      "@id": "ex:Guidance",
+      "@type": "owl:Class",
+      "rdfs:comment": "告示の運用基準、通達、行政機関の公式解説。正式名称と通達番号等で識別する。"
+    },
+    {
+      "@id": "ex:FAQ",
+      "@type": "owl:Class",
+      "rdfs:comment": "行政機関の個別Q&A。掲載ページ名と質問番号を必ず組み合わせる。"
+    },
+    {
+      "@id": "ex:RegulatoryConcept",
+      "@type": "owl:Class",
+      "rdfs:comment": "景品類、取引付随性、一般懸賞、総付景品、カード合わせなど明記された法令上の概念。"
+    },
+    {
+      "@id": "ex:SalesMechanism",
+      "@type": "owl:Class",
+      "rdfs:comment": "有料ガチャ、有料くじ、購入特典、抽選等の販売・提供方式。"
+    },
+    {
+      "@id": "ex:Requirement",
+      "@type": "owl:Class",
+      "rdfs:comment": "明示された禁止、制限、金額等の要求事項。"
+    },
+    {
+      "@id": "ex:Condition",
+      "@type": "owl:Class",
+      "rdfs:comment": "規制や非該当の判断に必要な明示的条件。"
+    },
+    {
+      "@id": "ex:Exception",
+      "@type": "owl:Class",
+      "rdfs:comment": "規定の適用除外・非該当条件。対象の規制を特定し、他の規制も適用されないとは推定しない。"
+    },
+    {
+      "@id": "ex:containsArticle",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Law"
+      },
+      "rdfs:range": {
+        "@id": "ex:Article"
+      },
+      "rdfs:comment": "法律に属する条文。"
+    },
+    {
+      "@id": "ex:authorizesNotice",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Article"
+      },
+      "rdfs:range": {
+        "@id": "ex:Notice"
+      },
+      "rdfs:comment": "条文が告示の根拠であることが明示される場合。旧条番号を現行条番号と無条件に同一視しない。"
+    },
+    {
+      "@id": "ex:designatesConcept",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Notice"
+      },
+      "rdfs:range": {
+        "@id": "ex:RegulatoryConcept"
+      },
+      "rdfs:comment": "告示が指定又は定義する概念。"
+    },
+    {
+      "@id": "ex:definesConcept",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Article"
+      },
+      "rdfs:range": {
+        "@id": "ex:RegulatoryConcept"
+      },
+      "rdfs:comment": "条文で定義される概念。"
+    },
+    {
+      "@id": "ex:interpretsNotice",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Guidance"
+      },
+      "rdfs:range": {
+        "@id": "ex:Notice"
+      },
+      "rdfs:comment": "運用基準又は解説の対象となる告示。"
+    },
+    {
+      "@id": "ex:referencesNotice",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:Notice"
+      },
+      "rdfs:comment": "Q&Aが明示的に参照する告示。"
+    },
+    {
+      "@id": "ex:referencesGuidance",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:Guidance"
+      },
+      "rdfs:comment": "Q&Aが明示的に参照する通達・解説。"
+    },
+    {
+      "@id": "ex:referencesArticle",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:Article"
+      },
+      "rdfs:comment": "Q&Aが明示的に参照する法律の条項。"
+    },
+    {
+      "@id": "ex:discussesMechanism",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:SalesMechanism"
+      },
+      "rdfs:comment": "Q&Aの質問・回答の対象となる販売方式。"
+    },
+    {
+      "@id": "ex:discussesConcept",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:RegulatoryConcept"
+      },
+      "rdfs:comment": "Q&Aが論じる規制上の概念。"
+    },
+    {
+      "@id": "ex:establishesRequirement",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Notice"
+      },
+      "rdfs:range": {
+        "@id": "ex:Requirement"
+      },
+      "rdfs:comment": "告示が明示的に定める制限又は禁止。"
+    },
+    {
+      "@id": "ex:hasCondition",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Requirement"
+      },
+      "rdfs:range": {
+        "@id": "ex:Condition"
+      },
+      "rdfs:comment": "要求事項の適用条件。"
+    },
+    {
+      "@id": "ex:hasException",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Requirement"
+      },
+      "rdfs:range": {
+        "@id": "ex:Exception"
+      },
+      "rdfs:comment": "要求事項に対する明示的な適用除外。"
+    },
+    {
+      "@id": "ex:clarifiesCondition",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:Guidance"
+      },
+      "rdfs:range": {
+        "@id": "ex:Condition"
+      },
+      "rdfs:comment": "運用基準で説明される判断条件。"
+    },
+    {
+      "@id": "ex:illustratesCondition",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:Condition"
+      },
+      "rdfs:comment": "Q&Aが具体例で説明する条件。"
+    },
+    {
+      "@id": "ex:illustratesException",
+      "@type": "owl:ObjectProperty",
+      "rdfs:domain": {
+        "@id": "ex:FAQ"
+      },
+      "rdfs:range": {
+        "@id": "ex:Exception"
+      },
+      "rdfs:comment": "Q&Aが明示的に説明する非該当又は適用除外。"
+    }
+  ]
+}

@@ -2,6 +2,8 @@
 
 Microsoft Foundry IQ の Knowledge Graphs を想定した、エンターテインメント業界向け規制調査ワークスペースの Phase 1 デモです。**Mock Mode のみ**で動作し、Azure への接続やリソース作成は行いません。調査結果は説明用であり、法的助言ではありません。
 
+Phase 2 の独立した Azure 検証手順は [Foundry IQ スクリプト](scripts/foundry-iq/README.md) を参照してください。UI との接続はありません。
+
 ## 起動
 
 .NET 10 SDK が必要です。

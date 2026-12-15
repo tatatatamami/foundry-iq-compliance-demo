@@ -1,0 +1,44 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+@contentIndex = replace-with-separate-topic-content-index
+@topicIndex = replace-with-plugin-topic-index
+@vectorField = replace-with-vector-field
+@contentField = replace-with-content-field
+
+### Inspect the separately prepared indexes and profile before creating the source.
+GET {{endpoint}}/indexes('{{topicIndex}}')?api-version={{api}}
+Authorization: Bearer {{token}}
+
+###
+GET {{endpoint}}/indexes('{{contentIndex}}')?api-version={{api}}
+Authorization: Bearer {{token}}
+
+### Only after plugin preparation and profile linkage; never point at the entity-managed index.
+PUT {{endpoint}}/knowledgesources('compliance-topic-ks')?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "compliance-topic-ks",
+  "kind": "searchIndex",
+  "resultsProcessing": "none",
+  "searchIndexParameters": {
+    "searchIndexName": "{{contentIndex}}",
+    "searchFields": [{"name": "{{vectorField}}"}],
+    "sourceDataFields": [{"name": "{{contentField}}"}],
+    "topicGraph": {"kind": "balanced", "minDiversityPoolSize": 1000}
+  }
+}
+
+### Topic KB: minimal reasoning uses semantic intents without an inference model.
+PUT {{endpoint}}/knowledgebases('compliance-topic-kb')?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "compliance-topic-kb",
+  "knowledgeSources": [{"name": "compliance-topic-ks"}],
+  "retrievalReasoningEffort": {"kind": "minimal"},
+  "outputMode": "extractiveData"
+}

@@ -1,0 +1,32 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+@graphIndex = replace-with-createdResources-graphIndex
+
+### Entities
+POST {{endpoint}}/indexes('{{graphIndex}}')/docs/search.graph?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"gql":"MATCH (law:Law) RETURN law.name AS law LIMIT 10","includeStatistics":true,"includeDiagnostics":true}
+
+### One-hop relationships and hydrated evidence
+POST {{endpoint}}/indexes('{{graphIndex}}')/docs/search.graph?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"gql":"MATCH (law:Law)-[edge]->(article:Article) WHERE edge.predicate = 'containsArticle' RETURN law.name AS law, article.name AS article LIMIT 10","includeStatistics":true,"includeDiagnostics":true,"provenance":{"kind":"hydrate","maxEvidencePerRow":10,"hydrateDocuments":{"select":"uid,snippet,snippet_parent_id,blob_url"}}}
+
+### Two-hop chain: FAQ references an article that authorizes a notice.
+POST {{endpoint}}/indexes('{{graphIndex}}')/docs/search.graph?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"gql":"MATCH (faq:FAQ)-[ref]->(article:Article)-[auth]->(notice:Notice) WHERE ref.predicate = 'referencesArticle' AND auth.predicate = 'authorizesNotice' RETURN faq.name AS faq, article.name AS article, notice.name AS notice LIMIT 10","includeStatistics":true,"includeDiagnostics":true,"provenance":{"kind":"hydrate","maxEvidencePerRow":10,"hydrateDocuments":{"select":"uid,snippet,snippet_parent_id,blob_url"}}}
+
+### Multistage: guidance interprets a notice which establishes a requirement with a condition.
+POST {{endpoint}}/indexes('{{graphIndex}}')/docs/search.graph?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"gql":"MATCH (guidance:Guidance)-[interpretation]->(notice:Notice)-[rule]->(requirement:Requirement)-[condition]->(c:Condition) WHERE interpretation.predicate = 'interpretsNotice' AND rule.predicate = 'establishesRequirement' AND condition.predicate = 'hasCondition' RETURN guidance.name AS guidance, notice.name AS notice, requirement.name AS requirement, c.name AS condition LIMIT 10","includeStatistics":true,"includeDiagnostics":true,"provenance":{"kind":"hydrate","maxEvidencePerRow":10,"hydrateDocuments":{"select":"uid,snippet,snippet_parent_id,blob_url"}}}

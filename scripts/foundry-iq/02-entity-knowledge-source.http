@@ -1,0 +1,10 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+
+### Creates or updates the source and starts ingestion. Review payload and ontology first.
+PUT {{endpoint}}/knowledgesources('compliance-entity-ks')?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+< ./payloads/generated/entity-source.json

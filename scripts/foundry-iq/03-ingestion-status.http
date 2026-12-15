@@ -1,0 +1,16 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+@indexer = replace-with-createdResources-indexer
+
+### Read createdResources.index, graphIndex and indexer; they may appear later.
+GET {{endpoint}}/knowledgesources('compliance-entity-ks')?api-version={{api}}
+Authorization: Bearer {{token}}
+
+### Check lastSynchronizationState and currentSynchronizationState.
+GET {{endpoint}}/knowledgesources('compliance-entity-ks')/status?api-version={{api}}
+Authorization: Bearer {{token}}
+
+### Set indexer to the name returned by createdResources before sending.
+GET {{endpoint}}/indexers('{{indexer}}')/status?api-version={{api}}
+Authorization: Bearer {{token}}

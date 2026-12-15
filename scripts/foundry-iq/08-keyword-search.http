@@ -1,0 +1,12 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+@contentIndex = replace-with-createdResources-index
+@question = カード合わせに関する告示と運用基準はどのように関係していますか？
+
+### Full-text BM25. Inspect index schema and select/search fields as needed.
+POST {{endpoint}}/indexes('{{contentIndex}}')/docs/search?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"search":"{{question}}","top":10}

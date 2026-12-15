@@ -1,0 +1,30 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+@question = カード合わせに関する告示と運用基準はどのように関係していますか？
+
+### Topics: balanced; compare to the same question in 06, 08 and 09.
+POST {{endpoint}}/knowledgebases('compliance-topic-kb')/retrieve?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "intents": [{"type":"semantic","search":"{{question}}"}],
+  "retrievalReasoningEffort": {"kind":"minimal"},
+  "outputMode": "extractiveData",
+  "includeActivity": true,
+  "knowledgeSourceParams": [{"knowledgeSourceName":"compliance-topic-ks","kind":"searchIndex","includeReferences":true,"includeReferenceSourceData":true,"topicGraph":{"kind":"balanced","minDiversityPoolSize":1000}}]
+}
+
+### Topics: diverse override
+POST {{endpoint}}/knowledgebases('compliance-topic-kb')/retrieve?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "intents": [{"type":"semantic","search":"{{question}}"}],
+  "retrievalReasoningEffort": {"kind":"minimal"},
+  "outputMode": "extractiveData",
+  "includeActivity": true,
+  "knowledgeSourceParams": [{"knowledgeSourceName":"compliance-topic-ks","kind":"searchIndex","includeReferences":true,"includeReferenceSourceData":true,"topicGraph":{"kind":"diverse","diversityFactor":0.1,"minDiversityPoolSize":1000}}]
+}

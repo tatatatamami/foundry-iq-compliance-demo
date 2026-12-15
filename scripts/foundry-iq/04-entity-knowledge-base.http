@@ -1,0 +1,20 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@modelEndpoint = {{$processEnv FOUNDRY_IQ_MODEL_ENDPOINT}}
+@deployment = {{$processEnv FOUNDRY_IQ_CHAT_DEPLOYMENT}}
+@model = {{$processEnv FOUNDRY_IQ_CHAT_MODEL}}
+@api = 2026-11-01-preview
+
+### Creates or updates the entity knowledge base.
+PUT {{endpoint}}/knowledgebases('compliance-entity-kb')?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "compliance-entity-kb",
+  "knowledgeSources": [{"name": "compliance-entity-ks"}],
+  "models": [{"kind": "azureOpenAI", "azureOpenAIParameters": {"resourceUri": "{{modelEndpoint}}", "deploymentId": "{{deployment}}", "modelName": "{{model}}"}}],
+  "retrievalReasoningEffort": {"kind": "low"},
+  "outputMode": "extractiveData",
+  "retrievalInstructions": "Use graph_search for entity relationship questions. Answer the relationship question by traversing the graph, rather than using ordinary text search."
+}

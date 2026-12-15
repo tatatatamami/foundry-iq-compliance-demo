@@ -1,0 +1,20 @@
+@endpoint = {{$processEnv FOUNDRY_IQ_SEARCH_ENDPOINT}}
+@token = {{$processEnv FOUNDRY_IQ_SEARCH_TOKEN}}
+@api = 2026-11-01-preview
+@question = カード合わせに関する告示と運用基準はどのように関係していますか？
+
+POST {{endpoint}}/knowledgebases('compliance-entity-kb')/retrieve?api-version={{api}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "messages": [{"role":"user","content":[{"type":"text","text":"{{question}}"}]}],
+  "includeActivity": true,
+  "outputMode": "extractiveData",
+  "maxRuntimeInSeconds": 60,
+  "knowledgeSourceParams": [{
+    "kind": "azureBlob", "knowledgeSourceName": "compliance-entity-ks",
+    "includeReferences": true, "includeReferenceSourceData": true, "failOnError": true,
+    "graphParameters": {"includeQuery": true, "provenance": {"kind":"hydrate","hydrateDocuments":{"select":"uid,snippet,snippet_parent_id,blob_url","top":10}}}
+  }]
+}

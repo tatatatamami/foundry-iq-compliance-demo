@@ -422,5 +422,9 @@ FodyWeavers.xsd
 *.msm
 *.msp
 
+# Foundry IQ local settings and generated payloads
+scripts/foundry-iq/config.local.json
+scripts/foundry-iq/payloads/generated/
+
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache

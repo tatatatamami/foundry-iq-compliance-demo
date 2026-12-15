@@ -1,0 +1,13 @@
+{
+  "subscriptionId": "<subscription-id>",
+  "searchEndpoint": "https://srch-foundry-iq-compliance-jpe.search.windows.net",
+  "storageResourceGroup": "rg_demo_foundry_iq_compliance-jpe",
+  "storageAccount": "stcompliancedemo",
+  "container": "compliance-documents",
+  "foundryResourceGroup": "rg-demo-ai-core-eus2",
+  "foundryResource": "foundry-demo-core-eus2-001",
+  "chatDeployment": "gpt-5.6-luna",
+  "chatModel": "gpt-5.6-luna",
+  "embeddingDeployment": "text-embedding-3-large",
+  "embeddingModel": "text-embedding-3-large"
+}
